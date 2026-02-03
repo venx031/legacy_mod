@@ -1,0 +1,98 @@
+
+legacy_mod.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+00008000 <main>:
+    8000:	b530      	push	{r4, r5, lr}
+    8002:	2302      	movs	r3, #2
+    8004:	b08b      	sub	sp, #44	@ 0x2c
+    8006:	2201      	movs	r2, #1
+    8008:	e9cd 2300 	strd	r2, r3, [sp]
+    800c:	4c0f      	ldr	r4, [pc, #60]	@ (804c <main+0x4c>)
+    800e:	2300      	movs	r3, #0
+    8010:	e9cd 3303 	strd	r3, r3, [sp, #12]
+    8014:	e9cd 3305 	strd	r3, r3, [sp, #20]
+    8018:	e9cd 3307 	strd	r3, r3, [sp, #28]
+    801c:	9309      	str	r3, [sp, #36]	@ 0x24
+    801e:	2303      	movs	r3, #3
+    8020:	9302      	str	r3, [sp, #8]
+    8022:	1d25      	adds	r5, r4, #4
+    8024:	68a1      	ldr	r1, [r4, #8]
+    8026:	3900      	subs	r1, #0
+    8028:	bf18      	it	ne
+    802a:	2101      	movne	r1, #1
+    802c:	2078      	movs	r0, #120	@ 0x78
+    802e:	f000 f821 	bl	8074 <check_safety>
+    8032:	4620      	mov	r0, r4
+    8034:	2101      	movs	r1, #1
+    8036:	f000 f80b 	bl	8050 <check_filter>
+    803a:	2103      	movs	r1, #3
+    803c:	4668      	mov	r0, sp
+    803e:	f000 f833 	bl	80a8 <modbus>
+    8042:	2101      	movs	r1, #1
+    8044:	4628      	mov	r0, r5
+    8046:	f000 f821 	bl	808c <update_state>
+    804a:	e7eb      	b.n	8024 <main+0x24>
+    804c:	000090c0 	.word	0x000090c0
+
+00008050 <check_filter>:
+    8050:	4b07      	ldr	r3, [pc, #28]	@ (8070 <check_filter+0x20>)
+    8052:	b130      	cbz	r0, 8062 <check_filter+0x12>
+    8054:	681a      	ldr	r2, [r3, #0]
+    8056:	2a31      	cmp	r2, #49	@ 0x31
+    8058:	d806      	bhi.n	8068 <check_filter+0x18>
+    805a:	681a      	ldr	r2, [r3, #0]
+    805c:	3201      	adds	r2, #1
+    805e:	601a      	str	r2, [r3, #0]
+    8060:	4770      	bx	lr
+    8062:	6018      	str	r0, [r3, #0]
+    8064:	7118      	strb	r0, [r3, #4]
+    8066:	4770      	bx	lr
+    8068:	2201      	movs	r2, #1
+    806a:	711a      	strb	r2, [r3, #4]
+    806c:	4770      	bx	lr
+    806e:	bf00      	nop
+    8070:	000090cc 	.word	0x000090cc
+
+00008074 <check_safety>:
+    8074:	2863      	cmp	r0, #99	@ 0x63
+    8076:	4b04      	ldr	r3, [pc, #16]	@ (8088 <check_safety+0x14>)
+    8078:	d903      	bls.n	8082 <check_safety+0xe>
+    807a:	b111      	cbz	r1, 8082 <check_safety+0xe>
+    807c:	2201      	movs	r2, #1
+    807e:	601a      	str	r2, [r3, #0]
+    8080:	4770      	bx	lr
+    8082:	2200      	movs	r2, #0
+    8084:	601a      	str	r2, [r3, #0]
+    8086:	4770      	bx	lr
+    8088:	000090d4 	.word	0x000090d4
+
+0000808c <update_state>:
+    808c:	6803      	ldr	r3, [r0, #0]
+    808e:	b923      	cbnz	r3, 809a <update_state+0xe>
+    8090:	07c9      	lsls	r1, r1, #31
+    8092:	d507      	bpl.n	80a4 <update_state+0x18>
+    8094:	2301      	movs	r3, #1
+    8096:	6003      	str	r3, [r0, #0]
+    8098:	4770      	bx	lr
+    809a:	07da      	lsls	r2, r3, #31
+    809c:	bf44      	itt	mi
+    809e:	f023 0301 	bicmi.w	r3, r3, #1
+    80a2:	6003      	strmi	r3, [r0, #0]
+    80a4:	4770      	bx	lr
+    80a6:	bf00      	nop
+
+000080a8 <modbus>:
+    80a8:	b141      	cbz	r1, 80bc <modbus+0x14>
+    80aa:	4401      	add	r1, r0
+    80ac:	2300      	movs	r3, #0
+    80ae:	f810 2b01 	ldrb.w	r2, [r0], #1
+    80b2:	4288      	cmp	r0, r1
+    80b4:	4413      	add	r3, r2
+    80b6:	d1fa      	bne.n	80ae <modbus+0x6>
+    80b8:	4258      	negs	r0, r3
+    80ba:	4770      	bx	lr
+    80bc:	4608      	mov	r0, r1
+    80be:	4770      	bx	lr
